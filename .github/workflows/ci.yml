@@ -1,0 +1,48 @@
+name: MyITLab CI
+
+on:
+  push:
+    branches:
+      - master
+
+  pull_request:
+    branches:
+      - master
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Test Website
+
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Check website files
+        run: |
+          test -f index.html
+          test -f style.css
+          test -f script.js
+          echo "All website files exist!"
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+
+      - name: Check JavaScript syntax
+        run: node --check script.js
+
+      - name: Check HTML structure
+        run: |
+          grep -qi '<html' index.html
+          grep -qi '</html>' index.html
+          grep -qi '<head' index.html
+          grep -qi '<body' index.html
+          echo "Basic HTML structure OK!"
