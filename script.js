@@ -11,3 +11,4 @@ function changeTheme() {
     }
 
 }
+document.getElementById("button").addEventListener("click", changeTheme);
