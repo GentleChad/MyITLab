@@ -15,46 +15,66 @@ permissions:
   contents: read
 
 jobs:
-  test:
-    name: Website Quality Checks
 
+  javascript-syntax:
+    name: JavaScript Syntax
     runs-on: ubuntu-latest
-
     steps:
-
-      - name: Checkout repository
-        uses: actions/checkout@v6
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v7
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v7
         with:
           node-version: '24'
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Check required files
-        run: |
-          test -f index.html
-          test -f style.css
-          test -f script.js
-
       - name: Check JavaScript syntax
         run: node --check script.js
 
-      - name: Run ESLint
+  eslint:
+    name: ESLint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - run: npm ci
+      - name: Check JavaScript quality
         run: npx eslint script.js
 
-      - name: Run HTML Validator
+  html:
+    name: HTML Validation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - run: npm ci
+      - name: Validate HTML
         run: npx vnu --errors-only index.html
 
-      - name: Run Stylelint
+  css:
+    name: CSS Validation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - run: npm ci
+      - name: Validate CSS
         run: npx stylelint style.css
 
-      - name: Install Playwright browser
+  playwright:
+    name: Playwright Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - run: npm ci
+      - name: Install browser
         run: npx playwright install --with-deps chromium
-
-      - name: Start website and run Playwright
+      - name: Run browser tests
         run: |
           npx http-server . -p 4173 -a 127.0.0.1 -s &
           npx playwright test tests/website.spec.js --browser chromium
