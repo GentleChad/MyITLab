@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - master
+      - staging
 
   pull_request:
     branches:
@@ -126,3 +127,53 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4        
+  staging-deploy:
+    name: Deploy to Staging
+
+    runs-on: ubuntu-latest
+
+    if: github.event_name == 'push' && github.ref == 'refs/heads/staging'
+
+    needs:
+      - javascript-syntax
+      - eslint
+      - html
+      - css
+      - playwright
+
+    steps:
+      - name: Checkout MyITLab
+        uses: actions/checkout@v6
+
+      - name: Prepare staging website
+        run: |
+          mkdir -p dist
+          cp index.html style.css script.js dist/
+
+      - name: Checkout staging repository
+        uses: actions/checkout@v6
+        with:
+          repository: GentleChad/MyITLab-Staging
+          ref: main
+          token: ${{ secrets.STAGING_TOKEN }}
+          path: staging-site
+
+      - name: Update staging files
+        run: |
+          rsync -av --delete --exclude='.git/' dist/ staging-site/
+
+      - name: Commit and publish staging
+        run: |
+          cd staging-site
+
+          git config user.name "MyITLab Automation"
+          git config user.email "automation@users.noreply.github.com"
+
+          git add -A
+
+          if git diff --cached --quiet; then
+            echo "No changes to publish"
+          else
+            git commit -m "Update staging website"
+            git push origin HEAD:main
+          fi      
